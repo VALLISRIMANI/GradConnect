@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/gradconnect?createDatabaseIfNotExist=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: update      # creates/updates tables automatically (fine for development)
+    open-in-view: false
+
+server:
+  port: ${PORT:8080}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}            # Base64 string, at least 32 bytes
+    expiration-ms: 86400000          # 24 hours
+  admin:
+    email: ${ADMIN_EMAIL:}           # optional: creates an admin at startup
+    password: ${ADMIN_PASSWORD:}
