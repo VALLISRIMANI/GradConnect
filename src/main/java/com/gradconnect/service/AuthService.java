@@ -1,10 +1,12 @@
 package com.gradconnect.service;
 
 import com.gradconnect.dto.AuthResponse;
+
 import com.gradconnect.dto.LoginRequest;
 import com.gradconnect.dto.RegisterRequest;
 import com.gradconnect.entity.Role;
 import com.gradconnect.entity.User;
+import com.gradconnect.entity.UsageEventType;
 import com.gradconnect.exception.ConflictException;
 import com.gradconnect.exception.ResourceNotFoundException;
 import com.gradconnect.repository.UserRepository;
@@ -24,15 +26,17 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final UsageTrackingService usageTrackingService;
 
     public AuthService(UserRepository userRepository,
                        PasswordEncoder passwordEncoder,
                        AuthenticationManager authenticationManager,
-                       JwtService jwtService) {
+                       JwtService jwtService, UsageTrackingService usageTrackingService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
+        this.usageTrackingService = usageTrackingService;
     }
 
     @Transactional
@@ -50,6 +54,7 @@ public class AuthService {
                 passwordEncoder.encode(request.password()),
                 Role.USER);
         userRepository.save(user);
+        usageTrackingService.record(user.getId(), UsageEventType.REGISTER, null);
 
         return buildResponse(user);
     }
@@ -65,7 +70,8 @@ public class AuthService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         user.setLastLoginAt(LocalDateTime.now());   // saved automatically when the transaction commits
-
+        usageTrackingService.record(user.getId(), UsageEventType.LOGIN, null);
+        
         return buildResponse(user);
     }
 

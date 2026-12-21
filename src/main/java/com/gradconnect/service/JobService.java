@@ -24,17 +24,20 @@ public class JobService {
     private final UserRepository userRepository;
     private final UserProfileRepository profileRepository;
     private final MatchService matchService;
+    private final UsageTrackingService usageTrackingService;
 
     public JobService(JobRepository jobRepository,
                       JobSkillRepository jobSkillRepository,
                       UserRepository userRepository,
                       UserProfileRepository profileRepository,
-                      MatchService matchService) {
+                      MatchService matchService,
+                      UsageTrackingService usageTrackingService) {
         this.jobRepository = jobRepository;
         this.jobSkillRepository = jobSkillRepository;
         this.userRepository = userRepository;
         this.profileRepository = profileRepository;
         this.matchService = matchService;
+        this.usageTrackingService = usageTrackingService;
     }
 
     @Transactional(readOnly = true)
@@ -70,6 +73,7 @@ public class JobService {
         Job job = findActiveJob(id);
         List<JobSkill> skills = jobSkillRepository.fetchByJobIds(List.of(id));
         MatchResult m = matchService.calculate(userSkillKeys(email), skills);
+        usageTrackingService.recordByEmail(email, UsageEventType.JOB_VIEWED, id);
         return JobMapper.toDetail(job, skills, m.score());
     }
 
@@ -86,7 +90,8 @@ public class JobService {
                 "You match %d of %d required skills and %d of %d preferred skills. Overall match: %d%% (%s).",
                 m.matchedRequired().size(), requiredTotal,
                 m.matchedPreferred().size(), preferredTotal, m.score(), readiness);
-
+        usageTrackingService.recordByEmail(email, UsageEventType.MATCH_VIEWED, id);
+        
         return new SkillGapResponse(id, job.getTitle(), job.getCompany(), m.score(), readiness,
                 job.getMinExperienceYears(),
                 m.matchedRequired(), m.missingRequired(), m.matchedPreferred(), m.missingPreferred(),

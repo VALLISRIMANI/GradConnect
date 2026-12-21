@@ -30,6 +30,7 @@ class JobServiceTest {
     @Mock private UserRepository userRepository;
     @Mock private UserProfileRepository profileRepository;
     @Spy  private MatchService matchService = new MatchService();   // real calculation, no mock
+    @Mock private UsageTrackingService usageTrackingService;
 
     @InjectMocks private JobService jobService;
 

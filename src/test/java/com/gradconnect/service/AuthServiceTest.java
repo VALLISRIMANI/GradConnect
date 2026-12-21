@@ -27,6 +27,7 @@ class AuthServiceTest {
     @Mock private PasswordEncoder passwordEncoder;
     @Mock private AuthenticationManager authenticationManager;
     @Mock private JwtService jwtService;
+    @Mock private UsageTrackingService usageTrackingService;
 
     @InjectMocks private AuthService authService;
 
