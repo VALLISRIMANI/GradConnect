@@ -30,14 +30,13 @@ public class Skill {
     public String getName() { return name; }
     public String getNormalizedName() { return normalizedName; }
 
-    // Two skills are "the same" if their normalized names match.
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Skill other)) return false;
-        return Objects.equals(normalizedName, other.normalizedName);
+        return Objects.equals(getNormalizedName(), other.getNormalizedName());
     }
 
     @Override
-    public int hashCode() { return Objects.hash(normalizedName); }
+    public int hashCode() { return Objects.hash(getNormalizedName()); }
 }

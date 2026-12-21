@@ -18,3 +18,4 @@ app:
   admin:
     email: ${ADMIN_EMAIL:}           # optional: creates an admin at startup
     password: ${ADMIN_PASSWORD:}
+  seed-sample-jobs: ${SEED_SAMPLE_JOBS:false}
