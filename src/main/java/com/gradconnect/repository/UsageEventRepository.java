@@ -32,4 +32,7 @@ public interface UsageEventRepository extends JpaRepository<UsageEvent, Long> {
                    "FROM usage_events WHERE created_at >= :since " +
                    "GROUP BY DATE(created_at) ORDER BY day", nativeQuery = true)
     List<Object[]> dailyActiveUsers(@Param("since") LocalDateTime since);
+    
+    long countByUserIdAndEventTypeAndCreatedAtAfter(Long userId, UsageEventType eventType,
+            java.time.LocalDateTime since);
 }
